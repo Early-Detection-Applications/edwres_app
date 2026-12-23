@@ -526,6 +526,15 @@ class _AppDrawerState extends State<AppDrawer> {
               GoRouter.of(context).pushNamed(AppRoutes.module);
             },
           ),
+
+          _informationItem(
+            context,
+            icon: Icons.workspace_premium_outlined,
+            title: 'Top 10 Core Skills',
+            onTap: () {
+              GoRouter.of(context).pushNamed(AppRoutes.topCoreSkills);
+            },
+          ),
         ],
       ),
     );

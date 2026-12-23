@@ -662,11 +662,11 @@ class _ModuleCardState extends State<_ModuleCard> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             const Spacer(),
 
-            Flexible(child: _buildBadge()),
+            _buildBadge(),
           ],
         ),
 

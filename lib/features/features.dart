@@ -21,3 +21,4 @@ export 'news/news.dart';
 export 'detection_history/detection_history.dart';
 export 'journal_reference/journal_reference.dart';
 export 'module/module_pelatihan.dart';
+export 'top_core_skills/top_core_skills.dart';

@@ -48,89 +48,97 @@ class _ConsultationPart extends StatelessWidget {
       builder: (context, state) {
         final indicators = getIndicatorsBySection(state.indicators, section);
 
-        return ListView.separated(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+        return CustomScrollView(
+          key: PageStorageKey<String>('consultation-section-$section'),
           physics: const BouncingScrollPhysics(),
+          slivers: [
+            SliverOverlapInjector(
+              handle: NestedScrollView.sliverOverlapAbsorberHandleFor(context),
+            ),
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+              sliver: SliverList(
+                delegate: SliverChildBuilderDelegate((context, index) {
+                  if (index.isOdd) {
+                    return const SizedBox(height: 12);
+                  }
 
-          // +1 untuk navigation button
-          itemCount: indicators.length + 1,
+                  final itemIndex = index ~/ 2;
+                  if (itemIndex == indicators.length) {
+                    return _buildNavigationButtons(context);
+                  }
 
-          separatorBuilder: (_, __) => const SizedBox(height: 12),
+                  final indicator = indicators[itemIndex];
+                  final questionId = indicator.kodeIndikator ?? '';
+                  final checked = state.selectedQuestionIds.contains(
+                    questionId,
+                  );
 
-          itemBuilder: (context, index) {
-            // ============================================================
-            // NAVIGATION BUTTON
-            // ============================================================
-            if (index == indicators.length) {
-              return _buildNavigationButtons(context);
-            }
-
-            // ============================================================
-            // QUESTION
-            // ============================================================
-            final indicator = indicators[index];
-            final questionId = indicator.kodeIndikator ?? '';
-
-            final checked = state.selectedQuestionIds.contains(questionId);
-
-            return InkWell(
-              borderRadius: BorderRadius.circular(4),
-              onTap: () {
-                context.read<ConsultationBloc>().add(
-                  ConsultationEvent.toggleQuestion(questionId),
-                );
-              },
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF0F4B58),
-                  border: Border.all(
-                    color: checked
-                        ? AppColor.secondary.withOpacity(.5)
-                        : Colors.white.withOpacity(.06),
-                  ),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Row(
-                  children: [
-                    Transform.scale(
-                      scale: 1.2,
-                      child: Checkbox(
-                        value: checked,
-                        onChanged: (_) {
-                          context.read<ConsultationBloc>().add(
-                            ConsultationEvent.toggleQuestion(questionId),
-                          );
-                        },
-                        activeColor: const Color(0xFF2F80ED),
-                        checkColor: Colors.white,
-                        side: const BorderSide(color: Colors.white, width: 1.5),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(6),
-                        ),
+                  return InkWell(
+                    borderRadius: BorderRadius.circular(4),
+                    onTap: () {
+                      context.read<ConsultationBloc>().add(
+                        ConsultationEvent.toggleQuestion(questionId),
+                      );
+                    },
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 200),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 8,
                       ),
-                    ),
-
-                    const SizedBox(width: 20),
-
-                    Expanded(
-                      child: Text(
-                        indicator.namaIndikator ?? '',
-                        style: TextStyle(
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF0F4B58),
+                        border: Border.all(
                           color: checked
-                              ? Colors.white
-                              : Colors.white.withOpacity(.85),
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
+                              ? AppColor.secondary.withOpacity(.5)
+                              : Colors.white.withOpacity(.06),
                         ),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Row(
+                        children: [
+                          Transform.scale(
+                            scale: 1.2,
+                            child: Checkbox(
+                              value: checked,
+                              onChanged: (_) {
+                                context.read<ConsultationBloc>().add(
+                                  ConsultationEvent.toggleQuestion(questionId),
+                                );
+                              },
+                              activeColor: const Color(0xFF2F80ED),
+                              checkColor: Colors.white,
+                              side: const BorderSide(
+                                color: Colors.white,
+                                width: 1.5,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 20),
+                          Expanded(
+                            child: Text(
+                              indicator.namaIndikator ?? '',
+                              style: TextStyle(
+                                color: checked
+                                    ? Colors.white
+                                    : Colors.white.withOpacity(.85),
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                  ],
-                ),
+                  );
+                }, childCount: indicators.length * 2 + 1),
               ),
-            );
-          },
+            ),
+          ],
         );
       },
     );
@@ -152,9 +160,7 @@ class _ConsultationPart extends StatelessWidget {
             Expanded(
               child: OutlinedButton.icon(
                 onPressed: () {
-                  final controller = DefaultTabController.of(context);
-
-                  controller.animateTo(section - 2);
+                  _navigateToSection(context, section - 2);
                 },
                 icon: const Icon(
                   Icons.arrow_back,
@@ -196,9 +202,7 @@ class _ConsultationPart extends StatelessWidget {
             Expanded(
               child: ElevatedButton.icon(
                 onPressed: () {
-                  final controller = DefaultTabController.of(context);
-
-                  controller.animateTo(section);
+                  _navigateToSection(context, section);
                 },
                 icon: const Icon(Icons.arrow_forward, size: 18),
                 label: const Text('Selanjutnya'),
@@ -223,6 +227,15 @@ class _ConsultationPart extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  void _navigateToSection(BuildContext context, int tabIndex) {
+    final scrollController = PrimaryScrollController.maybeOf(context);
+    if (scrollController != null && scrollController.hasClients) {
+      scrollController.jumpTo(0);
+    }
+
+    DefaultTabController.of(context).animateTo(tabIndex);
   }
 
   // ============================================================

@@ -75,7 +75,6 @@ class HistoryListItem extends StatelessWidget {
                   ),
                 ),
               ),
-              const Icon(Icons.chevron_right_rounded, color: AppColor.gray),
             ],
           ),
           const SizedBox(height: 8),
@@ -243,7 +242,7 @@ class HistoryListItem extends StatelessWidget {
     if (value == null || value.isEmpty) return '-';
 
     try {
-      final date = DateTime.parse(value);
+      final date = DateTime.parse(value).toLocal();
       return '${date.day.toString().padLeft(2, '0')}/'
           '${date.month.toString().padLeft(2, '0')}/'
           '${date.year} '

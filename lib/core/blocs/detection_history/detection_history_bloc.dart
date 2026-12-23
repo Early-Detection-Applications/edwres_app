@@ -12,6 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+import 'package:edwres_app/core/error/error.dart';
 import 'package:edwres_app/data/repository/repository.dart';
 import 'package:edwres_app/models/detection_history/detection_history.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -51,7 +52,10 @@ class DetectionHistoryBloc
       emit(
         state.copyWith(
           status: DetectionHistoryStatus.error,
-          error: e.toString(),
+          error: AppErrorMessage.from(
+            e,
+            fallback: 'Riwayat deteksi gagal dimuat. Silakan coba lagi.',
+          ),
         ),
       );
     }

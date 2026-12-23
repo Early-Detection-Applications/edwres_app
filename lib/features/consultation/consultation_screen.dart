@@ -78,7 +78,13 @@ class _ConsultationScreenContentState extends State<ConsultationScreenContent> {
         }
         if (state.status == ConsultationStatus.pdfReady &&
             state.pdfUrl != null) {
-          final uri = Uri.parse(state.pdfUrl!);
+          final uri = Uri.tryParse(state.pdfUrl!);
+          if (uri == null) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('Tautan laporan PDF tidak valid.')),
+            );
+            return;
+          }
 
           try {
             final launched = await launchUrl(
@@ -93,9 +99,16 @@ class _ConsultationScreenContentState extends State<ConsultationScreenContent> {
             }
           } catch (e) {
             if (context.mounted) {
-              ScaffoldMessenger.of(
-                context,
-              ).showSnackBar(SnackBar(content: Text('Gagal membuka PDF: $e')));
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(
+                    AppErrorMessage.from(
+                      e,
+                      fallback: 'Laporan PDF gagal dibuka. Silakan coba lagi.',
+                    ),
+                  ),
+                ),
+              );
             }
           }
         }
@@ -147,10 +160,16 @@ class _ConsultationScreenContentState extends State<ConsultationScreenContent> {
                           ),
                         ),
 
-                        SliverPersistentHeader(
-                          pinned: true,
-                          delegate: _TabBarDelegate(
-                            const ConsultationSectionTabBar(),
+                        SliverOverlapAbsorber(
+                          handle:
+                              NestedScrollView.sliverOverlapAbsorberHandleFor(
+                                context,
+                              ),
+                          sliver: SliverPersistentHeader(
+                            pinned: true,
+                            delegate: _TabBarDelegate(
+                              const ConsultationSectionTabBar(),
+                            ),
                           ),
                         ),
                       ];

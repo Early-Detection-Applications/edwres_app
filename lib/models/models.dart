@@ -21,3 +21,5 @@ export 'data/data.dart';
 export 'indicator/indicator.dart';
 export 'diagnosis/diagnosis.dart';
 export 'detection_history/detection_history.dart';
+export 'kepakaran/kepakaran.dart';
+export 'top_core_skill/top_core_skill.dart';

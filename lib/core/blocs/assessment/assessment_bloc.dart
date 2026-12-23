@@ -13,7 +13,7 @@
 // limitations under the License.
 
 import 'dart:convert';
-
+import 'package:edwres_app/core/error/error.dart';
 import 'package:edwres_app/models/assessment/assessment_model.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -44,7 +44,15 @@ class AssessmentBloc extends Bloc<AssessmentEvent, AssessmentState> {
 
       emit(state.copyWith(status: AssessmentStatus.loaded, data: assessments));
     } catch (e) {
-      emit(state.copyWith(status: AssessmentStatus.error, error: e.toString()));
+      emit(
+        state.copyWith(
+          status: AssessmentStatus.error,
+          error: AppErrorMessage.from(
+            e,
+            fallback: 'Penilaian gagal dimuat. Silakan coba lagi.',
+          ),
+        ),
+      );
     }
   }
 }

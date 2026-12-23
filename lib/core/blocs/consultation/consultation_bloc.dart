@@ -12,6 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+import 'package:edwres_app/core/error/error.dart';
 import 'package:edwres_app/data/data.dart';
 import 'package:edwres_app/models/models.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -49,7 +50,13 @@ class ConsultationBloc extends Bloc<ConsultationEvent, ConsultationState> {
       );
     } catch (e) {
       emit(
-        state.copyWith(status: ConsultationStatus.error, error: e.toString()),
+        state.copyWith(
+          status: ConsultationStatus.error,
+          error: AppErrorMessage.from(
+            e,
+            fallback: 'Data konsultasi gagal dimuat. Silakan coba lagi.',
+          ),
+        ),
       );
     }
   }
@@ -90,7 +97,13 @@ class ConsultationBloc extends Bloc<ConsultationEvent, ConsultationState> {
       );
     } catch (e) {
       emit(
-        state.copyWith(status: ConsultationStatus.error, error: e.toString()),
+        state.copyWith(
+          status: ConsultationStatus.error,
+          error: AppErrorMessage.from(
+            e,
+            fallback: 'Diagnosis gagal diproses. Silakan coba lagi.',
+          ),
+        ),
       );
     }
   }
@@ -119,7 +132,13 @@ class ConsultationBloc extends Bloc<ConsultationEvent, ConsultationState> {
       emit(state.copyWith(status: ConsultationStatus.pdfReady, pdfUrl: pdfUrl));
     } catch (e) {
       emit(
-        state.copyWith(status: ConsultationStatus.error, error: e.toString()),
+        state.copyWith(
+          status: ConsultationStatus.error,
+          error: AppErrorMessage.from(
+            e,
+            fallback: 'Laporan PDF gagal disiapkan. Silakan coba lagi.',
+          ),
+        ),
       );
     }
   }
@@ -146,7 +165,13 @@ class ConsultationBloc extends Bloc<ConsultationEvent, ConsultationState> {
       );
     } catch (e) {
       emit(
-        state.copyWith(status: ConsultationStatus.error, error: e.toString()),
+        state.copyWith(
+          status: ConsultationStatus.error,
+          error: AppErrorMessage.from(
+            e,
+            fallback: 'Laporan PDF gagal dibuka. Silakan coba lagi.',
+          ),
+        ),
       );
     }
   }
